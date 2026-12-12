@@ -16,17 +16,31 @@ describe('version number strings: ', () => {
     ]);
   });
 
-  it('#6', () => {
+  it('compares multi-digit components numerically (#6, #11)', () => {
     expect([
       '1.10.0',
       '1.9.0',
       '1.11.0',
-    ].sort(natsort())).toEqual([
+      '14.10.0',
+      '14.9.0',
+    ].sort(natsort({ version: true }))).toEqual([
       '1.9.0',
       '1.10.0',
       '1.11.0',
+      '14.9.0',
+      '14.10.0',
     ]);
   });
+
+  it('supports two-part versions and descending order', () => {
+    expect(['1.10', '1.9', '1.11.0', '1.9.0']
+      .sort(natsort({ version: true, desc: true })))
+      .toEqual(['1.11.0', '1.10', '1.9.0', '1.9'])
+  })
+
+  it('compares decimal values by default', () => {
+    expect(['1.9', '1.10'].sort(natsort())).toEqual(['1.10', '1.9'])
+  })
 
   it('more version numbers', () => {
     expect([
