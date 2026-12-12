@@ -38,30 +38,26 @@ If you're not into package management, just [download a ZIP](https://github.com/
 
 ## Setup
 
-First, include the script located on the `dist` folder:
-
-```html
-<script src="dist//natsort.min.js"></script>
-```
-
-Or load it from [jsdelivr](http://www.jsdelivr.com/projects/natsort):
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/natsort@<version>/index.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/natsort@latest/index.min.js"></script>
-```
+For AMD projects, load `dist/natsort.min.js` with your module loader and use its
+`default` export. The bundle is also available from [jsDelivr](https://cdn.jsdelivr.net/npm/natsort@latest/dist/natsort.min.js).
 
 ## Usage
 
 ```js
-var natsort = require('natsort');
+var natsort = require('natsort').default;
 var someArr = [2, 5, 3, 4, 1, 'a', 'B'];
 
 someArr.sort(natsort());
 someArr.sort(natsort({ desc: true }));
 someArr.sort(natsort({ insensitive: true }));
+```
 
-// sort with object array
+### Sort objects by a property
+
+Pass the property values to the comparator. The same pattern works for nested
+properties.
+
+```js
 var objArr = [
   { val: 'B' },
   { val: 'a' },
@@ -74,6 +70,26 @@ var sorter = natsort();
 objArr.sort(function(a, b) {
   return sorter(a.val, b.val);
 });
+```
+
+### Sort dotted version numbers
+
+Use `version: true` to compare each numeric segment separately. For SemVer rules
+such as prerelease precedence, use a SemVer comparator.
+
+```js
+['1.10.0', '1.11.0', '1.9.0'].sort(natsort({ version: true }));
+// ['1.9.0', '1.10.0', '1.11.0']
+```
+
+### Sort zero-padded numbers
+
+Numeric chunks with leading zeros are compared by value. A standalone number
+sorts before a string that starts with the same numeric value.
+
+```js
+['010B', '02B', '010', '02'].sort(natsort());
+// ['02', '02B', '010', '010B']
 ```
 
 
@@ -176,20 +192,6 @@ Find more examples see the [tests](https://github.com/bubkoo/natsort/blob/master
 //  '$10001.01',
 //  '$10001.02',
 //  '$10002.00'
-// ]
-
-// versions
-[
-  '1.0.2',
-  '1.0.1',
-  '1.0.0',
-  '1.0.9'
-].sort(natsort());
-// [
-//  '1.0.0',
-//  '1.0.1',
-//  '1.0.2',
-//  '1.0.9'
 // ]
 
 // movie titles

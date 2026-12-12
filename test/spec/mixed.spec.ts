@@ -28,6 +28,30 @@ describe('mixed values types: ', () => {
     expect(arr1.sort(natsort())).toEqual(arr2)
   })
 
+  it('orders a number before the same number with a letter suffix', () => {
+    const values = ['02', '04', '15', '22', '099', '02B', '04B', '15B', '22B', '099B']
+
+    expect(values.sort(natsort())).toEqual([
+      '02', '02B', '04', '04B', '15', '15B', '22', '22B', '099', '099B',
+    ])
+  })
+
+  it('keeps standalone numbers equal across padding and before matching compounds', () => {
+    const compare = natsort()
+
+    expect(compare('2', '02')).toBe(0)
+    expect(compare('2', '02B')).toBe(-1)
+    expect(compare('02', '2B')).toBe(-1)
+  })
+
+  it('orders different padding widths by numeric value in mixed text', () => {
+    const compare = natsort()
+
+    expect(compare('02B', '09')).toBe(-1)
+    expect(compare('09', '010B')).toBe(-1)
+    expect(compare('02B', '010B')).toBe(-1)
+  })
+
   it('text with padding numeric string vs text with similar number', () => {
 
     const arr1 = ['text 02', 'text 3', 'text 2', 'text 1', 'text 001', 'text 01', '3 text']
