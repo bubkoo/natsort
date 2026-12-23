@@ -17,7 +17,6 @@ export default function natsort(options: OptionsType = {}) {
 
   const ore = /^0/
   const sre = /\s+/g
-  const tre = /^\s+|\s+$/g
   // unicode
   const ure = /[^\x00-\x80]/
   // hex
@@ -26,15 +25,16 @@ export default function natsort(options: OptionsType = {}) {
   const nre = options.version
     ? /(0x[\da-fA-F]+|(^[+\-]?\d+(?:[eE][+\-]?\d+)?(?=\D|$))|\d+)/g
     : /(0x[\da-fA-F]+|(^[\+\-]?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?(?=\D|\s|$))|\d+)/g
-  // datetime
-  const dre = /(^([\w ]+,?[\w ]+)?[\w ]+,?[\w ]+\d+:\d+(:\d+)?[\w ]?|^\d{1,4}[\/\-]\d{1,4}[\/\-]\d{1,4}|^\w+, \w+ \d+, \d{4})/ // tslint:disable-line
+  // Match clock prefixes by comma count so variable-length runs cannot overlap.
+  // One digit on each side of the colon is enough here. Date.parse checks the rest.
+  const datePrefix = /^(?:[\w ]+(?:[\w ]|,[\w ]+|,[\w ]{2,},[\w ]+)\d:\d|\d{1,4}[\/\-]\d{1,4}[\/\-]\d{1,4}|\w+, \w+ \d+, \d{4})/ // tslint:disable-line
   const toLowerCase = String.prototype.toLocaleLowerCase || String.prototype.toLowerCase
 
   const GREATER = options.desc ? -1 : 1
   const SMALLER = -GREATER
   const normalize = options.insensitive
-    ? (s: string | number) => toLowerCase.call(`${s}`).replace(tre, '')
-    : (s: string | number) => (`${s}`).replace(tre, '')
+    ? (s: string | number) => toLowerCase.call(`${s}`).trim()
+    : (s: string | number) => (`${s}`).trim()
 
   function tokenize(s: string): string[] {
     return s.replace(nre, '\0$1\0')
@@ -48,7 +48,7 @@ export default function natsort(options: OptionsType = {}) {
     // string or 0 if not defined (Clint Priest)
     return (!s.match(ore) || l === 1)
       && parseFloat(s)
-      || s.replace(sre, ' ').replace(tre, '')
+      || s.replace(sre, ' ').trim()
       || 0
   }
 
@@ -85,7 +85,7 @@ export default function natsort(options: OptionsType = {}) {
     const av = (aHex && bHex) ? parseInt(aHex[0], 16) : (aArr.length !== 1 && Date.parse(aa))
     const bv = (aHex && bHex)
       ? parseInt(bHex[0], 16)
-      : av && bb.match(dre) && Date.parse(bb) || null
+      : av && datePrefix.test(bb) && Date.parse(bb) || null
 
     // try and sort Hex codes or Dates
     if (bv) {

@@ -48,4 +48,10 @@ describe('handle of space: ', () => {
     ])
   })
 
+  it('trims mixed boundary whitespace and normalizes internal whitespace', () => {
+    const compare = natsort({ insensitive: true })
+
+    expect(compare('\uFEFF \tAlpha \t Beta \u00A0', 'alpha beta')).toBe(0)
+  })
+
 })

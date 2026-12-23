@@ -102,6 +102,15 @@ describe('datetime: ', () => {
     ])
   })
 
+  it('compares equivalent clock times with zero, one, or two commas', () => {
+    const compare = natsort()
+    const iso = '2010-07-03T13:45:00Z'
+
+    expect(compare(iso, 'Sat Jul 3 2010 13:45 GMT')).toBe(0)
+    expect(compare(iso, 'Sat, 3 Jul 2010 13:45 GMT')).toBe(0)
+    expect(compare(iso, 'Saturday, July 3, 2010 13:45 GMT')).toBe(0)
+  })
+
   it('ISO8601 Dates', () => {
     expect([
       '2010-06-15T13:45:30',
